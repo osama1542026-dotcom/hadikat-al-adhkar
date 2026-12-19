@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حديقة الأذكار - رحلة الذكر والسكينة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        amiri: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emeraldDeep: '#064e3b',
+                        emeraldSoft: '#0f766e',
+                        goldMuted: '#c5a059',
+                        goldLight: '#f3e5ab',
+                        creamBg: '#f8f5ee',
+                        creamCard: '#fffdf9',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8f5ee;
+            background-image: radial-gradient(rgba(6, 78, 59, 0.04) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #1f2937;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* تأثير النبض عند الضغط على المسبحة */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.06); opacity: 0.2; }
+            100% { transform: scale(1.12); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 0.5s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.2); opacity: 0; }
+        }
+        .floating-text {
+            position: absolute;
+            pointer-events: none;
+            animation: float-up 0.9s ease-out forwards;
+            font-weight: bold;
+            color: #c5a059;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 50;
+        }
+
+        /* تأثير فتح العناصر في الحديقة */
+        @keyframes pop-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* احتفال تساقط النجوم/الأوراق */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 100;
+            pointer-events: none;
+            animation: confetti-fall 3.5s ease-in-out forwards;
+        }
+
+        /* شريط التمرير المخصص */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8f5ee;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5a059;
+            border-radius: 10px;
+        }
+
+        /* تحريك السماء والنجوم في الحديقة */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.4; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .twinkle {
+            animation: twinkle 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- حاوية الاحتفال (Confetti) -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="bg-emeraldDeep text-creamBg shadow-md sticky top-0 z-30 border-b-2 border-goldMuted/40">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-goldMuted/20 border border-goldMuted flex items-center justify-center text-xl shadow-inner">
+                    🌿
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide text-goldLight leading-tight">حديقة الأذكار</h1>
+                    <p class="text-[11px] sm:text-xs text-emerald-100/80">رحلتك اليومية نحو الطمأنينة والسكينة</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- إجمالي الأذكار -->
+                <div class="bg-emerald-900/60 border border-goldMuted/30 rounded-full px-3 py-1 flex items-center gap-1.5 text-xs sm:text-sm">
+                    <span class="text-goldLight">✨</span>
+                    <span id="total-count-display" class="font-bold text-white">0</span>
+                    <span class="hidden sm:inline text-emerald-100/80">ذكر</span>
+                </div>
+
+                <!-- زر الصوت -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="كتم/تشغيل الصوت"
+                    class="w-9 h-9 rounded-full bg-emerald-900/60 hover:bg-emerald-800 border border-goldMuted/30 flex items-center justify-center transition active:scale-95">
+                    <span id="sound-icon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- التنقل بين التبويبات -->
+    <nav class="max-w-5xl mx-auto w-full px-4 pt-4">
+        <div class="bg-creamCard p-1.5 rounded-2xl shadow-sm border border-goldMuted/25 flex gap-1 sm:gap-2">
+            <button onclick="switchTab('tasbih')" id="tab-tasbih"
+                class="flex-1 py-2.5 px-2 sm:px-4 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-emeraldDeep text-goldLight shadow">
+                <span>📿</span>
+                <span>المسبحة</span>
+            </button>
+            <button onclick="switchTab('garden')" id="tab-garden"
+                class="flex-1 py-2.5 px-2 sm:px-4 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 flex items-center justify-center gap-2 text-emeraldDeep hover:bg-emerald-50 relative">
+                <span>🌳</span>
+                <span>حديقتي ومكافآتي</span>
+                <span id="new-reward-badge" class="hidden absolute top-1.5 left-1.5 sm:left-4 w-2.5 h-2.5 bg-amber-500 rounded-full animate-ping"></span>
+            </button>
+            <button onclick="switchTab('settings')" id="tab-settings"
+                class="py-2.5 px-3 sm:px-4 rounded-xl text-sm sm:text-base font-bold transition-all duration-200 flex items-center justify-center gap-1.5 text-emeraldDeep hover:bg-emerald-50">
+                <span>⚙️</span>
+                <span class="hidden sm:inline">إدارة</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-5xl mx-auto w-full px-4 py-5 flex-1">
+
+        <!-- ======================= 1. تبويب المسبحة ======================= -->
+        <section id="view-tasbih" class="space-y-5">
+            
+            <!-- شريط اختيار الأذكار -->
+            <div class="bg-creamCard rounded-2xl p-3 sm:p-4 shadow-sm border border-goldMuted/20">
+                <div class="flex items-center justify-between mb-2.5 px-1">
+                    <h2 class="text-xs sm:text-sm font-bold text-emeraldDeep flex items-center gap-1.5">
+                        <span>📖</span> اختر الذكر للبدء:
+                    </h2>
+                    <button onclick="openAddModal()" class="text-xs font-bold text-emeraldSoft hover:text-emeraldDeep bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition border border-emerald-200">
+                        + إضافة ذكر خاص
+                    </button>
+                </div>
+                <div id="dhikr-list-bar" class="flex gap-2 overflow-x-auto pb-2 snap-x">
+                    <!-- يتم تعبئتها بواسطة JavaScript -->
+                </div>
+            </div>
+
+            <!-- منطقة الذكر التفاعلية -->
+            <div class="bg-creamCard rounded-3xl p-5 sm:p-8 shadow-md border border-goldMuted/30 relative overflow-hidden flex flex-col items-center text-center">
+                <!-- زخرفة خفيفة في الخلفية -->
+                <div class="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-emeraldDeep/5 pointer-events-none"></div>
+                <div class="absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-goldMuted/10 pointer-events-none"></div>
+
+                <!-- اسم الذكر المختار وشارة الحالة -->
+                <div class="mb-2">
+                    <span id="current-dhikr-badge" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-goldLight/60 text-emeraldDeep border border-goldMuted/30">
+                        🌱 الهدف: 100 مرة
+                    </span>
+                </div>
+
+                <h3 id="current-dhikr-text" class="font-amiri text-2xl sm:text-4xl font-bold text-emeraldDeep my-2 leading-relaxed max-w-2xl">
+                    استغفر الله العظيم وأتوب إليه
+                </h3>
+
+                <p id="current-reward-hint" class="text-xs sm:text-sm text-gray-500 mb-6 flex items-center gap-1.5">
+                    <span>🔒</span> عند إتمام 100: يُفتح <strong class="text-emeraldDeep">باب الطمأنينة</strong> + وسام <strong class="text-goldMuted">المستغفر</strong>
+                </p>
+
+                <!-- زر المسبحة الدائري مع حلقة التقدم (Progress Ring) -->
+                <div class="relative flex items-center justify-center my-2 select-none" id="tasbih-button-container">
+                    <!-- حلقة SVG للتقدم -->
+                    <svg class="w-56 h-56 sm:w-64 sm:h-64 -rotate-90 transform drop-shadow-sm" viewBox="0 0 220 220">
+                        <!-- الحلقة الخلفية -->
+                        <circle cx="110" cy="110" r="96" fill="none" stroke="#e5e0d5" stroke-width="12" />
+                        <!-- حلقة التقدم -->
+                        <circle id="progress-ring-circle" cx="110" cy="110" r="96" fill="none"
+                            stroke="url(#goldEmeraldGradient)" stroke-width="12" stroke-linecap="round"
+                            stroke-dasharray="603.19" stroke-dashoffset="603.19"
+                            class="transition-all duration-300 ease-out" />
+                        <defs>
+                            <linearGradient id="goldEmeraldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#064e3b" />
+                                <stop offset="100%" stop-color="#c5a059" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <!-- موجة النبض عند الضغط -->
+                    <div id="pulse-effect" class="absolute w-44 h-44 sm:w-48 sm:h-48 rounded-full border-4 border-goldMuted opacity-0 pointer-events-none"></div>
+
+                    <!-- الزر القابل للضغط -->
+                    <button id="tasbih-btn" onclick="handleTasbihClick(event)"
+                        class="absolute w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-emeraldDeep to-emeraldSoft text-creamBg shadow-xl border-4 border-goldLight/60 flex flex-col items-center justify-center transition-transform duration-100 active:scale-95 hover:brightness-105 cursor-pointer focus:outline-none">
+                        <span id="current-count" class="text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-white drop-shadow">0</span>
+                        <span class="text-xs sm:text-sm text-goldLight font-medium mt-1">من <span id="current-target">100</span></span>
+                        <span class="text-[11px] text-emerald-100/75 mt-2 bg-black/15 px-3 py-0.5 rounded-full">اضغط للذكر</span>
+                    </button>
+                </div>
+
+                <!-- شريط معلومات سريع أسفل المسبحة -->
+                <div class="w-full max-w-md mt-6 pt-5 border-t border-goldMuted/20 flex items-center justify-between text-xs sm:text-sm text-gray-600">
+                    <div>
+                        إجمالي هذا الذكر: <strong id="dhikr-total-ever" class="text-emeraldDeep">0</strong>
+                    </div>
+                    <div>
+                        الدورات المكتملة: <strong id="dhikr-cycles" class="text-goldMuted">0</strong>
+                    </div>
+                    <button onclick="resetCurrentDhikrCounter()" class="text-rose-600 hover:text-rose-800 hover:underline font-medium">
+                        تصفير الجولة
+                    </button>
+                </div>
+            </div>
+
+            <!-- بطاقة الحكمة / الفضل المختصر -->
+            <div class="bg-gradient-to-l from-emeraldDeep/5 to-goldMuted/10 border border-goldMuted/25 rounded-2xl p-4 flex items-start gap-3">
+                <span class="text-2xl mt-0.5">💡</span>
+                <div>
+                    <h4 class="font-bold text-sm text-emeraldDeep mb-0.5">فضل هذا الذكر</h4>
+                    <p id="current-virtue-text" class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        قال رسول الله ﷺ: «من لزم الاستغفار جعل الله له من كل ضيق مخرجاً، ومن كل هم فرجاً، ورزقه من حيث لا يحتسب».
+                    </p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================= 2. تبويب حديقتي ومكافآتي ======================= -->
+        <section id="view-garden" class="hidden space-y-6">
+            
+            <!-- المشهد التفاعلي للحديقة الروحية -->
+            <div class="bg-creamCard rounded-3xl p-4 sm:p-6 shadow-md border border-goldMuted/30 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-emeraldDeep flex items-center gap-2">
+                            <span>🌿</span> حديقة الطمأنينة الخاصة بك
+                        </h2>
+                        <p class="text-xs text-gray-500">كل 100 ذكر تفتح لك عنصراً حياً جديداً يزيّن حديقتك</p>
+                    </div>
+                    <span id="garden-progress-badge" class="bg-emerald-50 text-emeraldDeep border border-emerald-200 text-xs font-bold px-3 py-1.5 rounded-full">
+                        العناصر المفتوحة: 0 / 6
+                    </span>
+                </div>
+
+                <!-- لوحة الحديقة البصرية -->
+                <div id="visual-garden-canvas" class="relative w-full h-56 sm:h-72 rounded-2xl overflow-hidden border-2 border-goldMuted/40 shadow-inner flex flex-col justify-end"
+                    style="background: linear-gradient(180deg, #0b3b3c 0%, #145349 45%, #c7b278 95%, #2d6a4f 100%);">
+                    
+                    <!-- النجوم (تفتح بذكر لا إله إلا الله) -->
+                    <div id="garden-el-stars" class="hidden absolute inset-x-0 top-3 flex justify-around px-6 text-xl sm:text-2xl opacity-90 pointer-events-none">
+                        <span class="twinkle" style="animation-delay: 0s;">✨</span>
+                        <span class="twinkle" style="animation-delay: 0.8s;">⭐</span>
+                        <span class="twinkle" style="animation-delay: 1.5s;">✨</span>
+                        <span class="twinkle" style="animation-delay: 0.4s;">🌟</span>
+                        <span class="twinkle" style="animation-delay: 1.2s;">✨</span>
+                    </div>
+
+                    <!-- القبة المنيرة (تفتح بالصلاة على النبي ﷺ) -->
+                    <div id="garden-el-dome" class="hidden absolute left-1/2 -translate-x-1/2 bottom-12 sm:bottom-14 text-center pop-in pointer-events-none">
+                        <div class="text-5xl sm:text-7xl drop-shadow-[0_0_20px_rgba(243,229,171,0.8)]">🕌</div>
+                    </div>
+
+                    <!-- شجرة الطمأنينة وباب السكينة (تفتح بالاستغفار) -->
+                    <div id="garden-el-gate" class="hidden absolute right-4 sm:right-12 bottom-6 sm:bottom-8 flex items-end gap-1 pop-in pointer-events-none">
+                        <span class="text-4xl sm:text-5xl drop-shadow-md">🌳</span>
+                        <span class="text-3xl sm:text-4xl drop-shadow-md">🚪</span>
+                    </div>
+
+                    <!-- الينبوع الهادئ (يفتح بسبحان الله) -->
+                    <div id="garden-el-fountain" class="hidden absolute left-4 sm:left-12 bottom-6 sm:bottom-8 flex items-end gap-1 pop-in pointer-events-none">
+                        <span class="text-4xl sm:text-5xl drop-shadow-md">⛲</span>
+                    </div>
+
+                    <!-- أزهار الحمد (تفتح بالحمد لله) -->
+                    <div id="garden-el-flowers" class="hidden absolute inset-x-0 bottom-4 sm:bottom-5 flex justify-center gap-4 sm:gap-8 text-2xl sm:text-3xl pop-in pointer-events-none">
+                        <span>🌸</span>
+                        <span>🌷</span>
+                        <span>🌺</span>
+                        <span>🌼</span>
+                    </div>
+
+                    <!-- جبال النور / الهلال (يفتح بالله أكبر) -->
+                    <div id="garden-el-moon" class="hidden absolute top-4 left-6 sm:left-10 text-4xl sm:text-5xl drop-shadow-[0_0_15px_rgba(255,255,200,0.9)] pop-in pointer-events-none">
+                        🌙
+                    </div>
+
+                    <!-- أرضية العشب -->
+                    <div class="w-full h-8 sm:h-10 bg-gradient-to-t from-emerald-900 to-emerald-700 border-t border-emerald-500/40 relative z-10 flex items-center justify-center">
+                        <p id="empty-garden-msg" class="text-[11px] sm:text-xs text-emerald-100/90 font-medium">
+                            حديقتك بانتظار أول غرسة.. أكمل 100 من أي ذكر لتُزهر! 🌱
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قائمة الأوسمة والمكافآت (المفتوحة والمغلقة) -->
+            <div>
+                <h3 class="text-base sm:text-lg font-bold text-emeraldDeep mb-3 flex items-center gap-2">
+                    <span>🏅</span> الأوسمة وبطاقات الفضل
+                </h3>
+                <div id="rewards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    <!-- يتم توليدها بواسطة JavaScript -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================= 3. تبويب الإدارة والإعدادات ======================= -->
+        <section id="view-settings" class="hidden space-y-4">
+            <div class="bg-creamCard rounded-2xl p-5 shadow-sm border border-goldMuted/25 space-y-4">
+                <h2 class="text-lg font-bold text-emeraldDeep flex items-center gap-2">
+                    <span>⚙️</span> إدارة الأذكار والتقدم
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-600">
+                    يتم حفظ جميع أذكارك وإنجازاتك تلقائياً في متصفحك، ولن تضيع عند إغلاق الصفحة.
+                </p>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button onclick="openAddModal()" class="bg-emeraldDeep hover:bg-emerald-800 text-goldLight font-bold text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <span>➕</span> إضافة ذكر خاص جديد
+                    </button>
+                    <button onclick="resetAllDailyCounters()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <span>🔄</span> تصفير عدادات الجولات اليومية
+                    </button>
+                    <button onclick="openConfirmResetModal()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <span>🗑️</span> إعادة ضبط كل البيانات
+                    </button>
+                </div>
+            </div>
+
+            <!-- إحصائيات عامة -->
+            <div class="bg-creamCard rounded-2xl p-5 shadow-sm border border-goldMuted/25">
+                <h3 class="text-base font-bold text-emeraldDeep mb-3">📊 إحصائيات رحلتك</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
+                        <div id="stat-total-dhikr" class="text-2xl font-extrabold text-emeraldDeep">0</div>
+                        <div class="text-xs text-gray-600 mt-1">إجمالي الأذكار</div>
+                    </div>
+                    <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-100">
+                        <div id="stat-total-cycles" class="text-2xl font-extrabold text-goldMuted">0</div>
+                        <div class="text-xs text-gray-600 mt-1">أهداف مكتملة (100)</div>
+                    </div>
+                    <div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
+                        <div id="stat-badges" class="text-2xl font-extrabold text-emeraldDeep">0 / 6</div>
+                        <div class="text-xs text-gray-600 mt-1">أوسمة مفتوحة</div>
+                    </div>
+                    <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-100">
+                        <div id="stat-custom-count" class="text-2xl font-extrabold text-goldMuted">0</div>
+                        <div class="text-xs text-gray-600 mt-1">أذكار مضافة</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="text-center py-4 text-xs text-gray-500">
+        ﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾
+    </footer>
+
+    <!-- ======================= نافذة تهنئة فتح مكافأة جديدة ======================= -->
+    <div id="unlock-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-creamCard rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-2 border-goldMuted pop-in relative overflow-hidden">
+            <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-emeraldDeep via-goldMuted to-emeraldDeep"></div>
+            <div class="text-5xl sm:text-6xl mb-3" id="modal-reward-icon">🚪🌳</div>
+            <span class="inline-block bg-goldLight text-emeraldDeep text-xs font-bold px-3 py-1 rounded-full mb-2">
+                مبارك! تم إتمام 100 ذكر 🎉
+            </span>
+            <h3 id="modal-reward-title" class="text-xl sm:text-2xl font-bold text-emeraldDeep mb-2">
+                فُتح لك: باب الطمأنينة
+            </h3>
+            <p id="modal-badge-text" class="text-sm font-bold text-goldMuted mb-3">
+                وحصلت على وسام: «المستغفر»
+            </p>
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 text-xs sm:text-sm text-gray-700 leading-relaxed mb-5">
+                <p id="modal-wisdom-text">«من لزم الاستغفار جعل الله له من كل ضيق مخرجاً...»</p>
+            </div>
+            <div class="flex gap-2 justify-center">
+                <button onclick="closeUnlockModalAndGoGarden()" class="flex-1 bg-emeraldDeep hover:bg-emerald-800 text-goldLight font-bold py-2.5 px-4 rounded-xl transition">
+                    شاهدها في حديقتي 🌳
+                </button>
+                <button onclick="closeUnlockModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 px-4 rounded-xl transition">
+                    متابعة الذكر
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= نافذة إضافة ذكر خاص ======================= -->
+    <div id="add-dhikr-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-creamCard rounded-3xl max-w-md w-full p-6 shadow-2xl border border-goldMuted/40">
+            <h3 class="text-lg font-bold text-emeraldDeep mb-4 flex items-center gap-2">
+                <span>➕</span> إضافة ذكر خاص جديد
+            </h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">نص الذكر</label>
+                    <input id="new-dhikr-text" type="text" placeholder="مثال: يا حي يا قيوم برحمتك أستغيث"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">الهدف المطلوب (الافتراضي 100)</label>
+                    <input id="new-dhikr-target" type="number" value="100" min="1" max="10000"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none text-sm">
+                </div>
+            </div>
+            <div class="flex gap-2 mt-5">
+                <button onclick="saveCustomDhikr()" class="flex-1 bg-emeraldDeep hover:bg-emerald-800 text-goldLight font-bold py-2.5 rounded-xl transition">
+                    حفظ الذكر
+                </button>
+                <button onclick="closeAddModal()" class="px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 rounded-xl transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================= نافذة تأكيد إعادة الضبط ======================= -->
+    <div id="confirm-reset-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-creamCard rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-rose-200">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 class="text-lg font-bold text-gray-800 mb-2">هل أنت متأكد؟</h3>
+            <p class="text-xs sm:text-sm text-gray-600 mb-5">
+                سيؤدي هذا إلى مسح جميع العدادات والأوسمة والعناصر المفتوحة في الحديقة والبدء من جديد.
+            </p>
+            <div class="flex gap-2">
+                <button onclick="executeFullReset()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition">
+                    نعم، ابدأ من جديد
+                </button>
+                <button onclick="closeConfirmResetModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 rounded-xl transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار Toast بسيط -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-emeraldDeep text-goldLight text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-lg border border-goldMuted/40 transition-opacity duration-300">
+        تم الحفظ بنجاح
+    </div>
+
+    <!-- ======================= المنطق البرمجي (JavaScript) ======================= -->
+    <script>
+        // البيانات الأساسية للأذكار الستة الرئيسية مع مكافآتها
+        const DEFAULT_DHIKRS = [
+            {
+                id: 'istighfar',
+                text: 'استغفر الله العظيم وأتوب إليه',
+                shortName: 'الاستغفار',
+                target: 100,
+                badge: 'المستغفر',
+                rewardName: 'باب الطمأنينة وشجرة السكينة',
+                rewardIcon: '🚪🌳',
+                gardenElementId: 'garden-el-gate',
+                virtue: 'قال رسول الله ﷺ: «من لزم الاستغفار جعل الله له من كل ضيق مخرجاً، ومن كل هم فرجاً، ورزقه من حيث لا يحتسب».',
+                wisdom: 'الاستغفار يفتح أبواب الرزق والسكينة ويغسل القلب من الهموم، هنيئاً لك هذا الغرس المبارك!'
+            },
+            {
+                id: 'subhanallah',
+                text: 'سبحان الله وبحمده',
+                shortName: 'التسبيح',
+                target: 100,
+                badge: 'المسبح',
+                rewardName: 'ينبوع الصفا الهادئ',
+                rewardIcon: '⛲',
+                gardenElementId: 'garden-el-fountain',
+                virtue: 'قال ﷺ: «من قال سبحان الله وبحمده في يوم مائة مرة، حُطَّت خطاياه وإن كانت مثل زبد البحر».',
+                wisdom: 'كلمة خفيفة على اللسان، ثقيلة في الميزان، حبيبة إلى الرحمن. لقد تدفق ينبوع الصفا في حديقتك!'
+            },
+            {
+                id: 'alhamdulillah',
+                text: 'الحمد لله',
+                shortName: 'التحميد',
+                target: 100,
+                badge: 'الحامد',
+                rewardName: 'أزهار الرضا والامتنان',
+                rewardIcon: '🌸🌺',
+                gardenElementId: 'garden-el-flowers',
+                virtue: 'قال ﷺ: «الحمد لله تملأ الميزان». وبالشكر تدوم النعم وتزداد البركة في الحياة.',
+                wisdom: 'القلب الحامد قلبٌ سعيد مطمئن؛ وقد تفتحت أزهار الرضا في أرجاء حديقتك الروحية.'
+            },
+            {
+                id: 'allahuakbar',
+                text: 'الله أكبر',
+                shortName: 'التكبير',
+                target: 100,
+                badge: 'المكبّر',
+                rewardName: 'هلال النور والرفعة',
+                rewardIcon: '🌙',
+                gardenElementId: 'garden-el-moon',
+                virtue: 'التكبير يملأ القلب هيبة وتعظيماً لله، فيهون أمامك كل أمر صعب وتطمئن نفسك.',
+                wisdom: 'أضاء هلال النور سماء حديقتك، تذكيراً لك بأن الله أكبر من كل هم وقلق.'
+            },
+            {
+                id: 'tahlil',
+                text: 'لا إله إلا الله وحده لا شريك له',
+                shortName: 'التهليل',
+                target: 100,
+                badge: 'الموحّد',
+                rewardName: 'نجوم التوحيد الساطعة',
+                rewardIcon: '✨⭐',
+                gardenElementId: 'garden-el-stars',
+                virtue: 'قال ﷺ: «أفضل الذكر لا إله إلا الله». وهي كلمة الإخلاص ومفتاح الجنة.',
+                wisdom: 'تزينت سماء حديقتك بنجوم التوحيد الساطعة، فطوبى لقلبٍ يلهج بها.'
+            },
+            {
+                id: 'salawat',
+                text: 'اللهم صل وسلم على نبينا محمد',
+                shortName: 'الصلاة على النبي',
+                target: 100,
+                badge: 'صاحب النور',
+                rewardName: 'القبة المنيرة',
+                rewardIcon: '🕌',
+                gardenElementId: 'garden-el-dome',
+                virtue: 'قال ﷺ: «من صلى عليّ صلاة صلى الله عليه بها عشراً». وهي سبب لكفاية الهم ومغفرة الذنب.',
+                wisdom: 'توسطت القبة المنيرة حديقة الأذكار، ببركة الصلاة والسلام على خير الأنام ﷺ.'
+            }
+        ];
+
+        const STORAGE_KEY = 'dhikr_garden_state_v1';
+
+        // حالة التطبيق
+        let state = {
+            selectedId: 'istighfar',
+            soundEnabled: true,
+            dhikrs: [],
+            progress: {} // { id: { count: 0, total: 0, cycles: 0, unlocked: false } }
+        };
+
+        // محرك الصوت البسيط (Web Audio API) لنقرة مسبحة هادئة بدون ملفات خارجية
+        let audioCtx = null;
+        function playClickSound(isComplete = false) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (isComplete) {
+                    // نغمة هادئة احتفالية عند إتمام 100
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, audioCtx.currentTime + 0.15); // E5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.3); // G5
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.6);
+                } else {
+                    // نقرة مسبحة خفيفة ولطيفة
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.06);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+                    osc.start(audioCtx.currentTime);
+                    osc.stop(audioCtx.currentTime + 0.07);
+                }
+            } catch (e) {
+                // تجاهل أخطاء الصوت في حال حظر المتصفح
+            }
+        }
+
+        // تحميل البيانات من localStorage
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                } catch (e) {
+                    initDefaultState();
+                }
+            } else {
+                initDefaultState();
+            }
+
+            // التأكد من وجود جميع الأذكار الافتراضية
+            if (!state.dhikrs || state.dhikrs.length === 0) {
+                state.dhikrs = JSON.parse(JSON.stringify(DEFAULT_DHIKRS));
+            }
+            state.dhikrs.forEach(d => {
+                if (!state.progress[d.id]) {
+                    state.progress[d.id] = { count: 0, total: 0, cycles: 0, unlocked: false };
+                }
+            });
+        }
+
+        function initDefaultState() {
+            state = {
+                selectedId: 'istighfar',
+                soundEnabled: true,
+                dhikrs: JSON.parse(JSON.stringify(DEFAULT_DHIKRS)),
+                progress: {}
+            };
+            state.dhikrs.forEach(d => {
+                state.progress[d.id] = { count: 0, total: 0, cycles: 0, unlocked: false };
+            });
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // الحصول على الذكر الحالي
+        function getCurrentDhikr() {
+            return state.dhikrs.find(d => d.id === state.selectedId) || state.dhikrs[0];
+        }
+
+        // تحديث واجهة المسبحة
+        function renderTasbihView() {
+            const listBar = document.getElementById('dhikr-list-bar');
+            listBar.innerHTML = '';
+
+            state.dhikrs.forEach(d => {
+                const prog = state.progress[d.id] || { count: 0, unlocked: false };
+                const isActive = d.id === state.selectedId;
+                const btn = document.createElement('button');
+                btn.onclick = () => selectDhikr(d.id);
+                btn.className = `snap-start shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-2 ${
+                    isActive
+                        ? 'bg-emeraldDeep text-goldLight border-emeraldDeep shadow-sm'
+                        : 'bg-creamBg text-gray-700 border-goldMuted/30 hover:border-emeraldDeep/50'
+                }`;
+                const checkIcon = prog.unlocked ? '<span title="مكتمل">✅</span>' : '';
+                btn.innerHTML = `${checkIcon}<span>${d.shortName || d.text.slice(0, 18)}</span><span class="text-[11px] opacity-80 bg-black/10 px-1.5 py-0.5 rounded-md">${prog.count}/${d.target}</span>`;
+                listBar.appendChild(btn);
+            });
+
+            const current = getCurrentDhikr();
+            const prog = state.progress[current.id];
+
+            document.getElementById('current-dhikr-text').textContent = current.text;
+            document.getElementById('current-count').textContent = prog.count;
+            document.getElementById('current-target').textContent = current.target;
+            document.getElementById('dhikr-total-ever').textContent = prog.total;
+            document.getElementById('dhikr-cycles').textContent = prog.cycles;
+            document.getElementById('current-virtue-text').textContent = current.virtue || 'ذكر الله طمأنينة للقلوب ونور للصدور وسبب لرفعة الدرجات.';
+
+            // تحديث الشارة وتلميح المكافأة
+            const badgeEl = document.getElementById('current-dhikr-badge');
+            const hintEl = document.getElementById('current-reward-hint');
+            if (current.isCustom) {
+                badgeEl.innerHTML = `✨ ذكر خاص • الهدف: ${current.target}`;
+                hintEl.innerHTML = `استمر في الذكر لزيادة رصيدك من الطمأنينة والحسنات.`;
+            } else if (prog.unlocked) {
+                badgeEl.innerHTML = `✅ مكتمل • حصلت على وسام «${current.badge}»`;
+                hintEl.innerHTML = `<span class="text-emerald-700 font-medium">✨ تم فتح ${current.rewardName} في حديقتك! واصل الذكر لمضاعفة الأجر.</span>`;
+            } else {
+                badgeEl.innerHTML = `🌱 الهدف: ${current.target} مرة`;
+                hintEl.innerHTML = `<span>🔒</span> عند إتمام ${current.target}: يُفتح <strong class="text-emeraldDeep">${current.rewardName}</strong> + وسام <strong class="text-goldMuted">${current.badge}</strong>`;
+            }
+
+            // تحديث حلقة التقدم SVG (محيط الدائرة = 2 * PI * 96 ≈ 603.19)
+            const circumference = 603.19;
+            const ratio = Math.min(prog.count / current.target, 1);
+            const offset = circumference - (ratio * circumference);
+            document.getElementById('progress-ring-circle').style.strokeDashoffset = offset;
+
+            // تحديث إجمالي الأذكار في الشريط العلوي
+            updateTotalHeader();
+        }
+
+        function updateTotalHeader() {
+            let grandTotal = 0;
+            Object.values(state.progress).forEach(p => grandTotal += (p.total || 0));
+            document.getElementById('total-count-display').textContent = grandTotal;
+        }
+
+        function selectDhikr(id) {
+            state.selectedId = id;
+            saveState();
+            renderTasbihView();
+        }
+
+        // النقر على زر المسبحة
+        function handleTasbihClick(event) {
+            const current = getCurrentDhikr();
+            const prog = state.progress[current.id];
+
+            prog.count += 1;
+            prog.total += 1;
+
+            // اهتزاز خفيف على الهواتف المدعومة
+            if (navigator.vibrate) {
+                navigator.vibrate(20);
+            }
+
+            // تأثير نبض بصري
+            const pulse = document.getElementById('pulse-effect');
+            pulse.classList.remove('animate-pulse-ring');
+            void pulse.offsetWidth; // إعادة تشغيل الأنيميشن
+            pulse.classList.add('animate-pulse-ring');
+
+            // نص عائم "+1"
+            createFloatingText(event);
+
+            // التحقق من الوصول للهدف (مثلاً 100)
+            if (prog.count >= current.target) {
+                prog.cycles += 1;
+                playClickSound(true);
+                triggerConfetti();
+
+                const firstTimeUnlock = !current.isCustom && !prog.unlocked;
+                if (firstTimeUnlock) {
+                    prog.unlocked = true;
+                    document.getElementById('new-reward-badge').classList.remove('hidden');
+                    showUnlockModal(current);
+                } else {
+                    showToast(`ما شاء الله! أتممت ${current.target} من «${current.shortName || 'الذكر'}» 🎉`);
+                }
+
+                // تصفير عداد الجولة بعد لحظة بسيطة للبدء بدورة جديدة
+                setTimeout(() => {
+                    prog.count = 0;
+                    saveState();
+                    renderTasbihView();
+                    renderGardenView();
+                }, 400);
+            } else {
+                playClickSound(false);
+            }
+
+            saveState();
+            renderTasbihView();
+        }
+
+        // نص "+1" عائم لطيف عند الضغط
+        function createFloatingText(event) {
+            const container = document.getElementById('tasbih-button-container');
+            const rect = container.getBoundingClientRect();
+            const el = document.createElement('div');
+            el.className = 'floating-text text-lg sm:text-xl';
+            el.textContent = '+1';
+
+            // موقع عشوائي لطيف قرب المنتصف
+            const offsetX = (Math.random() - 0.5) * 60;
+            el.style.left = `calc(50% + ${offsetX}px)`;
+            el.style.top = '30%';
+            container.appendChild(el);
+
+            setTimeout(() => el.remove(), 900);
+        }
+
+        // تحديث تبويب "حديقتي ومكافآتي"
+        function renderGardenView() {
+            const defaultDhikrs = state.dhikrs.filter(d => !d.isCustom);
+            let unlockedCount = 0;
+
+            defaultDhikrs.forEach(d => {
+                const prog = state.progress[d.id] || { unlocked: false };
+                const gardenEl = document.getElementById(d.gardenElementId);
+                if (prog.unlocked) {
+                    unlockedCount++;
+                    if (gardenEl) gardenEl.classList.remove('hidden');
+                } else {
+                    if (gardenEl) gardenEl.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('garden-progress-badge').textContent = `العناصر المفتوحة: ${unlockedCount} / ${defaultDhikrs.length}`;
+
+            const emptyMsg = document.getElementById('empty-garden-msg');
+            if (unlockedCount === 0) {
+                emptyMsg.textContent = 'حديقتك بانتظار أول غرسة.. أكمل 100 من أي ذكر لتُزهر! 🌱';
+            } else if (unlockedCount === defaultDhikrs.length) {
+                emptyMsg.textContent = 'ما شاء الله! اكتملت حديقتك الروحية بكل عناصر الطمأنينة والنور ✨';
+            } else {
+                emptyMsg.textContent = `أحسنت! أزهرت حديقتك بـ ${unlockedCount} عناصر.. واصل الذكر لتكتمل 🌿`;
+            }
+
+            // رسم بطاقات الأوسمة والمكافآت
+            const grid = document.getElementById('rewards-grid');
+            grid.innerHTML = '';
+
+            defaultDhikrs.forEach(d => {
+                const prog = state.progress[d.id] || { count: 0, total: 0, cycles: 0, unlocked: false };
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 border transition flex flex-col justify-between ${
+                    prog.unlocked
+                        ? 'bg-creamCard border-goldMuted/60 shadow-sm'
+                        : 'bg-gray-100/80 border-gray-200 opacity-80'
+                }`;
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${
+                                prog.unlocked ? 'bg-goldLight/60 border border-goldMuted/40' : 'bg-gray-200 grayscale'
+                            }">
+                                ${prog.unlocked ? d.rewardIcon : '🔒'}
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                                prog.unlocked
+                                    ? 'bg-emerald-100 text-emeraldDeep'
+                                    : 'bg-gray-200 text-gray-600'
+                            }">
+                                ${prog.unlocked ? `وسام: ${d.badge}` : 'مغلق'}
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-sm sm:text-base text-emeraldDeep mb-1">${d.rewardName}</h4>
+                        <p class="text-xs text-gray-600 leading-relaxed mb-3">
+                            ${prog.unlocked
+                                ? d.wisdom
+                                : `شرط الفتح: أكمل ${d.target} مرة من «${d.text}» (التقدم الحالي: ${prog.total}/${d.target}).`
+                            }
+                        </p>
+                    </div>
+                    <div class="pt-2.5 border-t border-gray-200/70 flex items-center justify-between text-[11px] font-bold">
+                        <span class="${prog.unlocked ? 'text-goldMuted' : 'text-gray-500'}">
+                            ${prog.unlocked ? `✨ الدورات المكتملة: ${prog.cycles}` : `المتبقي: ${Math.max(0, d.target - prog.count)}`}
+                        </span>
+                        <button onclick="selectAndGoTasbih('${d.id}')" class="text-emeraldDeep hover:underline">
+                            ${prog.unlocked ? 'واصل الذكر ←' : 'ابدأ الآن ←'}
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectAndGoTasbih(id) {
+            state.selectedId = id;
+            saveState();
+            switchTab('tasbih');
+        }
+
+        // تحديث تبويب الإحصائيات
+        function renderSettingsStats() {
+            let totalDhikr = 0;
+            let totalCycles = 0;
+            let badges = 0;
+            let customCount = state.dhikrs.filter(d => d.isCustom).length;
+
+            state.dhikrs.forEach(d => {
+                const p = state.progress[d.id];
+                if (p) {
+                    totalDhikr += p.total || 0;
+                    totalCycles += p.cycles || 0;
+                    if (!d.isCustom && p.unlocked) badges++;
+                }
+            });
+
+            document.getElementById('stat-total-dhikr').textContent = totalDhikr;
+            document.getElementById('stat-total-cycles').textContent = totalCycles;
+            document.getElementById('stat-badges').textContent = `${badges} / 6`;
+            document.getElementById('stat-custom-count').textContent = customCount;
+        }
+
+        // التبديل بين التبويبات
+        function switchTab(tab) {
+            ['tasbih', 'garden', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-emeraldDeep', 'text-goldLight', 'shadow');
+                btn.classList.add('text-emeraldDeep', 'hover:bg-emerald-50');
+            });
+
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tab}`);
+            activeBtn.classList.add('bg-emeraldDeep', 'text-goldLight', 'shadow');
+            activeBtn.classList.remove('text-emeraldDeep', 'hover:bg-emerald-50');
+
+            if (tab === 'garden') {
+                document.getElementById('new-reward-badge').classList.add('hidden');
+                renderGardenView();
+            } else if (tab === 'settings') {
+                renderSettingsStats();
+            } else {
+                renderTasbihView();
+            }
+        }
+
+        // كتم/تشغيل الصوت
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            saveState();
+            showToast(state.soundEnabled ? 'تم تشغيل صوت النقر اللطيف' : 'تم كتم الصوت');
+        }
+
+        // تصفير عداد الجولة الحالية فقط
+        function resetCurrentDhikrCounter() {
+            const current = getCurrentDhikr();
+            state.progress[current.id].count = 0;
+            saveState();
+            renderTasbihView();
+            showToast('تم تصفير عداد الجولة الحالية');
+        }
+
+        // تصفير جميع العدادات اليومية مع الحفاظ على الإجمالي والأوسمة
+        function resetAllDailyCounters() {
+            Object.keys(state.progress).forEach(id => {
+                state.progress[id].count = 0;
+            });
+            saveState();
+            renderTasbihView();
+            showToast('تم تصفير جميع عدادات الجولات اليومية');
+        }
+
+        // النوافذ المنبثقة (Modals)
+        function showUnlockModal(dhikr) {
+            document.getElementById('modal-reward-icon').textContent = dhikr.rewardIcon;
+            document.getElementById('modal-reward-title').textContent = `فُتح لك: ${dhikr.rewardName}`;
+            document.getElementById('modal-badge-text').textContent = `وحصلت على وسام: «${dhikr.badge}»`;
+            document.getElementById('modal-wisdom-text').textContent = dhikr.wisdom;
+            document.getElementById('unlock-modal').classList.remove('hidden');
+        }
+
+        function closeUnlockModal() {
+            document.getElementById('unlock-modal').classList.add('hidden');
+        }
+
+        function closeUnlockModalAndGoGarden() {
+            closeUnlockModal();
+            switchTab('garden');
+        }
+
+        function openAddModal() {
+            document.getElementById('new-dhikr-text').value = '';
+            document.getElementById('new-dhikr-target').value = 100;
+            document.getElementById('add-dhikr-modal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-dhikr-modal').classList.add('hidden');
+        }
+
+        function saveCustomDhikr() {
+            const text = document.getElementById('new-dhikr-text').value.trim();
+            const target = parseInt(document.getElementById('new-dhikr-target').value, 10) || 100;
+            if (!text) {
+                showToast('الرجاء كتابة نص الذكر أولاً');
+                return;
+            }
+            const id = 'custom_' + Date.now();
+            state.dhikrs.push({
+                id,
+                text,
+                shortName: text.length > 18 ? text.slice(0, 18) + '…' : text,
+                target: Math.max(1, target),
+                isCustom: true,
+                virtue: 'ذكر خاص بك — تقبل الله طاعتك وجعله في ميزان حسناتك.'
+            });
+            state.progress[id] = { count: 0, total: 0, cycles: 0, unlocked: false };
+            state.selectedId = id;
+            saveState();
+            closeAddModal();
+            switchTab('tasbih');
+            showToast('تمت إضافة الذكر الخاص بنجاح ✨');
+        }
+
+        function openConfirmResetModal() {
+            document.getElementById('confirm-reset-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmResetModal() {
+            document.getElementById('confirm-reset-modal').classList.add('hidden');
+        }
+
+        function executeFullReset() {
+            localStorage.removeItem(STORAGE_KEY);
+            initDefaultState();
+            saveState();
+            closeConfirmResetModal();
+            switchTab('tasbih');
+            showToast('تمت إعادة ضبط الحديقة والعدادات');
+        }
+
+        // احتفال أوراق ونجوم هادئة
+        function triggerConfetti() {
+            const container = document.getElementById('confetti-container');
+            const symbols = ['✨', '🌿', '⭐', '🌸', '🍃', '💛'];
+            for (let i = 0; i < 24; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece text-xl sm:text-2xl';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (2.5 + Math.random() * 1.8) + 's';
+                el.style.animationDelay = (Math.random() * 0.4) + 's';
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 4500);
+            }
+        }
+
+        // إشعار Toast
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // تشغيل التطبيق عند تحميل الصفحة
+        window.onload = function () {
+            loadState();
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            renderTasbihView();
+            renderGardenView();
+        };
+    </script>
+</body>
+</html>
